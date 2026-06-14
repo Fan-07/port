@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prabhav Kuikel — Portfolio</title>
+<meta name="description" content="Portfolio-Prabhav Kuikel" />
+<link rel="stylesheet" href="style.css" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+<header class="nav">
+  <div class="brand">~/prabhav<span class="cursor">▍</span></div>
+  <nav>
+    <a href="#about">./about</a>
+    <a href="#skills">./skills</a>
+    <a href="#projects">./projects</a>
+    <a href="#contact">./contact</a>
+    <a class="gh" href="https://github.com/Fan-07" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <span class="status"><span class="dot"></span> status: open_to_work</span>
+        <h1>const <span class="accent">prabhav</span> = <span class="braces">{}</span></h1>
+        <p class="tag">Building <span class="accent">Secure Systems</span>,<br/>One Line of Code at a Time.</p>
+        <p class="bio">16-year-old developer from Nepal. Self-taught across Python, Luau, and the architecture of cryptography &amp; databases. Sole engineer of 6+ shipped games.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/Fan-07" target="_blank" rel="noopener">[ ./view_github ]</a>
+          <a class="btn" href="#projects">cat ./projects</a>
+          <a class="btn" href="#contact">./hire_me</a>
+        </div>
+        <div class="stats">
+          <div><strong>06+</strong><span>games shipped</span></div>
+          <div><strong>03</strong><span>core languages</span></div>
+          <div><strong>∞</strong><span>curiosity</span></div>
+        </div>
+      </div>
+      <div class="hero-avatar">
+        <img src="assets/catshadow.jpg" alt="Prabhav profile" />
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="block">
+    <div class="label">// 01</div>
+    <h2>&lt;about_me/&gt;</h2>
+    <div class="card">
+      <p>I'm <span class="accent">Prabhav Kuikel</span>, a 15-year-old college student from Nepal. Sole developer of 6+ games, currently open to commissions, freelance work, and technical internships.</p>
+      <p>Focused on cryptography, database management, and backend architecture.</p>
+    </div>
+  </section>
+
+  <section id="skills" class="block">
+    <div class="label">// 02</div>
+    <h2>&lt;skills/&gt;</h2>
+    <div class="skills-grid">
+      <div class="skill-cat">
+        <h4>Languages</h4>
+        <div class="skill-tags">
+          <span>Python</span><span>Luau</span><span>JavaScript</span><span>HTML/CSS</span>
+        </div>
+      </div>
+      <div class="skill-cat">
+        <h4>Domains</h4>
+        <div class="skill-tags">
+          <span>Cryptography</span><span>Database Design</span><span>Backend Architecture</span><span>Game Systems</span>
+        </div>
+      </div>
+      <div class="skill-cat">
+        <h4>Tools & Platforms</h4>
+        <div class="skill-tags">
+          <span>Roblox Studio</span><span>Git</span><span>VS Code</span><span>DataStore</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="block">
+    <div class="label">// 03</div>
+    <h2>&lt;projects/&gt;</h2>
+    <div class="grid">
+      <a class="proj" href="https://github.com/Fan-07/Cipher-Controller" target="_blank" rel="noopener">
+        <div class="repo">repo_01</div>
+        <h3>the-cipher-all</h3>
+        <p>Roblox game built around making and solving puzzles with ciphers. In active development.</p>
+        <div class="tags"><span>Luau</span><span>Cryptography</span></div>
+      </a>
+      <a class="proj" href="https://github.com/Fan-07/datastore-manager" target="_blank" rel="noopener">
+        <div class="repo">repo_02</div>
+        <h3>datastore-manager</h3>
+        <p>Robust Roblox DataStore wrapper with retries, session-locking, and schema-safe reads/writes.</p>
+        <div class="tags"><span>Luau</span><span>DataStore</span></div>
+      </a>
+      <a class="proj" href="https://github.com/Fan-07/higher-binary-crypt-clamp" target="_blank" rel="noopener">
+        <div class="repo">repo_03</div>
+        <h3>binary-clamp</h3>
+        <p>Tight utility for clamping and converting values across binary boundaries without overflow.</p>
+        <div class="tags"><span>Luau</span><span>Utility</span></div>
+      </a>
+      <a class="proj" href="https://github.com/Fan-07/UI-Guide-and-Property-handling" target="_blank" rel="noopener">
+        <div class="repo">repo_04</div>
+        <h3>ui-property-handler</h3>
+        <p>Centralized UI property handling: declarative styling, state-driven updates.</p>
+        <div class="tags"><span>Luau</span><span>UI/UX</span></div>
+      </a>
+      <a class="proj" href="https://github.com/Fan-07/rblxstudio-checkpoint-project" target="_blank" rel="noopener">
+        <div class="repo">repo_05</div>
+        <h3>checkpoint-project</h3>
+        <p>Modular checkpoint framework, fully configurable through name changes alone.</p>
+        <div class="tags"><span>Luau</span><span>Modular</span></div>
+      </a>
+      <a class="proj" href="https://github.com/Fan-07/weathersystemproject" target="_blank" rel="noopener">
+        <div class="repo">repo_06</div>
+        <h3>Weather Management</h3>
+        <p>Weather semi-automated system handling &amp; 3 weather types.</p>
+        <div class="tags"><span>Python</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section id="contact" class="block">
+    <div class="label">// 04</div>
+    <h2>&lt;contact/&gt;</h2>
+    <div class="card contact">
+      <p>Let's build something together.</p>
+      <ul>
+        <li><span>email</span><a href="mailto:remanentsofthepast@gmail.com">remanentsofthepast@gmail.com</a></li>
+        <li><span>phone</span><a href="tel:+9779841467825">+977 9841467825</a></li>
+        <li><span>github</span><a href="https://github.com/Fan-07" target="_blank" rel="noopener">github.com/Fan-07</a></li>
+        <li><span>linkedin</span><a href="https://www.linkedin.com/in/prabhav-kuikel-60b21140b/" target="_blank" rel="noopener">linkedin.com/in/prabhav-kuikel</a></li>
+        <li><span>location</span><a>Nepal</a></li>
+      </ul>
+    </div>
+
+    <form id="contact-form" class="card contact-form" novalidate>
+      <h3>send a message</h3>
+      <div class="row">
+        <label>name<input type="text" name="from_name" required maxlength="100" /></label>
+        <label>email<input type="email" name="from_email" required maxlength="120" /></label>
+      </div>
+      <label>message<textarea name="message" required rows="5" maxlength="2000"></textarea></label>
+      <button type="submit" class="btn primary" id="send-btn">[ ./send_message ]</button>
+      <div class="form-status" id="form-status"></div>
+    </form>
+  </section>
+</main>
+
+<footer>© <span id="year"></span> Prabhav Kuikel</footer>
+<script src="script.js"></script>
+</body>
+</html>
