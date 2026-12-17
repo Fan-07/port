@@ -1,33 +1,43 @@
 {
   "about": [
     "i'm prabhav kuikel (fawn), a 16-year-old student from nepal. creator of 6+ games, open to commissions, freelance work, and technical internships.",
-    "mostly into cryptography, database management, and backend architecture. a bit taught across python, luau, and js."
+    "mostly into cryptanalysis and steganography: breaking ciphers, and hiding things where nobody looks. also backend and database architecture."
   ],
   "skills": [
     {
       "name": "languages",
       "items": [
         "python",
+        "rust",
         "luau",
-        "js"
+        "javascript"
       ]
     },
     {
-      "name": "domains",
+      "name": "cryptanalysis",
       "items": [
-        "cryptography",
-        "database",
-        "architecture",
-        "game systems"
+        "classical ciphers",
+        "frequency analysis",
+        "vigenère / beaufort",
+        "substitution breaking"
       ]
     },
     {
-      "name": "tools",
+      "name": "steganography",
       "items": [
-        "roblox studio",
-        "git",
-        "vs code",
-        "datastore"
+        "audio spectrogram hiding",
+        "lsb image encoding",
+        "zero-width text",
+        "passphrase locking"
+      ]
+    },
+    {
+      "name": "systems",
+      "items": [
+        "datastore architecture",
+        "desktop apps (tauri, electron)",
+        "cli tools",
+        "git & linux"
       ]
     }
   ],

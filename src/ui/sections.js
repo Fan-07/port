@@ -14,10 +14,8 @@ const pad = (n) => String(n).padStart(2, '0');
 function hero(c) {
   const ext = { target: '_blank', rel: 'noopener' };
   return h('section', { class: 'hero', id: 'top' },
-    h('p', { class: 'hero-layer', text: 'he/him · nepal' }),
-    h('h1', { class: 'hero-name', 'data-text': 'Prabhav' }, 'Prabhav'),
-    h('p', { class: 'hero-tag' }, 'building stuff, one at a time.', h('span', { class: 'cursor', text: '_' })),
-    h('p', { class: 'hero-status', id: 'presence' }, h('span', { class: 'dot' }), ' checking...'),
+    h('h1', { class: 'hero-name', 'data-text': 'fawn' }, 'fawn'),
+    h('p', { class: 'hero-tag' }, 'cryptanalysing, one at a time.', h('span', { class: 'cursor', text: '_' })),
     h('nav', { class: 'hero-links' },
       h('a', { href: c.links.github, ...ext, text: 'github' }),
       c.links.linkedin && h('a', { href: c.links.linkedin, ...ext, text: 'linkedin' }),
@@ -40,7 +38,7 @@ export function renderSections(root, c) {
         h('div', { class: 'panel' },
           h('div', { class: 'about-head' },
             h('img', { src: '/img/pfp.webp', alt: 'profile picture' }),
-            h('div', {}, h('strong', { text: 'prabhav kuikel' }), h('span', { text: 'fawn · 16 · nepal' }))),
+            h('div', {}, h('strong', { text: 'prabhav kuikel' }), h('span', { text: 'fawn · 16 · nepal' }), h('p', { class: 'hero-status', id: 'presence' }, h('span', { class: 'dot' }), ' checking...'))),
           ...c.about.map((p) => h('p', { text: p }))),
         h('div', { class: 'panel' },
           h('p', { class: 'panel-label', text: 'github activity' }),

@@ -101,7 +101,7 @@ function drawFront(w, h, r) {
 const SCENES = [
   { sections: ['top'] },
   { img: '/img/bg-sun.webp', sections: ['about', 'weapons'] },
-  { img: '/img/bg-lineart.webp', sections: ['projects', 'footage', 'testaments', 'contact'] },
+  { img: '/img/bg-lineart.png', sections: ['projects', 'footage', 'testaments', 'contact'] },
 ];
 
 export function mountBackdrop() {
