@@ -13,3 +13,12 @@ async function boot() {
 }
 
 export const ready = boot();
+
+import { mountTestaments, mountPresence, mountContributions, bindSpaceToTestaments } from './ui/feeds.js';
+
+ready.then(() => {
+  mountTestaments();
+  mountPresence();
+  mountContributions();
+  bindSpaceToTestaments(() => document.dispatchEvent(new CustomEvent('sfx', { detail: 'click' })));
+});
