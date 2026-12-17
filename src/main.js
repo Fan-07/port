@@ -22,3 +22,20 @@ ready.then(() => {
   mountContributions();
   bindSpaceToTestaments(() => document.dispatchEvent(new CustomEvent('sfx', { detail: 'click' })));
 });
+
+import { initSound } from './ui/sound.js';
+import { mountAmbience } from './ui/ambience.js';
+import { mountHud } from './ui/hud.js';
+import { mountAngel } from './ui/angel.js';
+
+initSound();
+ready.then((content) => {
+  mountAmbience(content.ambience);
+  const hud = mountHud();
+  mountAngel({ onParry: hud.parry, onSecret: hud.secret });
+  document.getElementById('copy-email')?.addEventListener('click', async (e) => {
+    try { await navigator.clipboard.writeText(content.links.email); e.target.textContent = 'copied ✓'; }
+    catch { e.target.textContent = content.links.email; }
+    setTimeout(() => (e.target.textContent = 'copy address'), 2000);
+  });
+});
