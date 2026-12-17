@@ -30,14 +30,18 @@ function hero(c) {
 export function renderSections(root, c) {
   root.replaceChildren(
     h('nav', { class: 'topnav' },
-      h('a', { href: '#top', class: 'brand' }, h('img', { src: '/img/cat6.png', alt: '' }), 'fawn'),
+      h('a', { href: '#top', class: 'brand' }, h('img', { src: '/img/pfp.webp', alt: '' }), 'fawn'),
       h('div', { class: 'topnav-links' },
         ...[['about', 'about'], ['weapons', 'skills'], ['projects', 'projects'], ['footage', 'videos'], ['testaments', 'guestbook'], ['contact', 'contact']]
-          .map(([id, t]) => h('a', { href: `#${id}`, text: t })))),
+          .filter(([id]) => id !== 'footage' || c.videos.length > 0).map(([id, t]) => h('a', { href: `#${id}`, text: t })))),
     h('main', {},
       hero(c),
       level('about', '0-1', 'about', null,
-        h('div', { class: 'panel' }, ...c.about.map((p) => h('p', { text: p }))),
+        h('div', { class: 'panel' },
+          h('div', { class: 'about-head' },
+            h('img', { src: '/img/pfp.webp', alt: 'profile picture' }),
+            h('div', {}, h('strong', { text: 'prabhav kuikel' }), h('span', { text: 'fawn · 16 · nepal' }))),
+          ...c.about.map((p) => h('p', { text: p }))),
         h('div', { class: 'panel' },
           h('p', { class: 'panel-label', text: 'github activity' }),
           h('div', { id: 'contrib', class: 'contrib', text: 'loading...' }))),
@@ -54,7 +58,7 @@ export function renderSections(root, c) {
             h('h3', { text: p.name }),
             h('p', { text: p.desc }),
             h('div', { class: 'tags' }, ...p.tags.map((t) => h('span', { text: t }))))))),
-      c.videos.length && level('footage', '1-2', 'videos', null,
+      c.videos.length > 0 && level('footage', '1-2', 'videos', null,
         h('div', { class: 'videos' }, ...c.videos.map((v) =>
           h('figure', { class: 'video' },
             h('div', { class: 'video-frame' },

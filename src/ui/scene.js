@@ -94,48 +94,93 @@ function drawFront(w, h, r) {
   return c;
 }
 
-export function mountScene(hero) {
-  const wrap = document.createElement('div');
-  wrap.className = 'scene';
-  wrap.setAttribute('aria-hidden', 'true');
-  hero.prepend(wrap);
+// one fixed backdrop behind the whole page with three scenes that crossfade as you scroll:
+// the drawn ink scene (hero), the red-sun art (about, skills), the line art (projects onward).
+// each drifts slowly and leans with the mouse; now and then the visible one gets an "impulse"
+// (a hard contrast jolt).
+const SCENES = [
+  { sections: ['top'] },
+  { img: '/img/bg-sun.webp', sections: ['about', 'weapons'] },
+  { img: '/img/bg-lineart.webp', sections: ['projects', 'footage', 'testaments', 'contact'] },
+];
 
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let layers = [];
+export function mountBackdrop() {
+  const root = document.createElement('div');
+  root.className = 'backdrop';
+  root.setAttribute('aria-hidden', 'true');
+  document.body.prepend(root);
 
-  const build = () => {
-    const w = Math.round(wrap.clientWidth * 1.1), h = Math.round(wrap.clientHeight * 1.1);
+  const panels = SCENES.map((sc, i) => {
+    const panel = document.createElement('div');
+    panel.className = `bd bd-${i}`;
+    const inner = document.createElement('div');
+    inner.className = 'bd-inner';
+    if (sc.img) {
+      const img = new Image();
+      img.src = sc.img; img.alt = ''; img.decoding = 'async';
+      inner.append(img);
+    }
+    panel.append(inner);
+    root.append(panel);
+    return { panel, inner };
+  });
+
+  // the drawn scene renders into panel 0 as three parallax layers
+  let inkLayers = [];
+  const buildInk = () => {
+    const w = Math.round(innerWidth * 1.1), h = Math.round(innerHeight * 1.1);
     const r = rng(1999);
-    layers = [drawBack(w, h, r), drawMid(w, h, r), drawFront(w, h, r)];
-    layers.forEach((cv, i) => { cv.className = `scene-layer scene-${i}`; });
-    wrap.replaceChildren(...layers);
+    inkLayers = [drawBack(w, h, r), drawMid(w, h, r), drawFront(w, h, r)];
+    inkLayers.forEach((cv, i) => { cv.className = `scene-layer scene-${i}`; });
+    panels[0].inner.replaceChildren(...inkLayers);
   };
-  build();
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 250); });
-  if (reduce) return;
+  buildInk();
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(buildInk, 250); });
 
-  // slow drift + gentle mouse lean, deeper layers move less
+  // which scene is showing follows the section in the middle of the screen
+  let active = 0;
+  const show = (i) => { active = i; panels.forEach((p, k) => p.panel.classList.toggle('on', k === i)); };
+  show(0);
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const i = SCENES.findIndex((sc) => sc.sections.includes(e.target.id));
+    if (i >= 0) show(i);
+  }), { rootMargin: '-45% 0px -45% 0px' });
+  SCENES.flatMap((sc) => sc.sections).forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
   let mx = 0, my = 0, tx = 0, ty = 0;
   addEventListener('pointermove', (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; });
   const depth = [6, 12, 22];
   const tick = (t) => {
     mx += (tx - mx) * 0.03; my += (ty - my) * 0.03;
-    layers.forEach((cv, i) => {
+    const sy = scrollY * 0.03;
+    inkLayers.forEach((cv, i) => {
       const dx = Math.sin(t / (9000 + i * 2500) + i) * (3 + i * 2) - mx * depth[i];
       const dy = Math.cos(t / (11000 + i * 3000) + i) * (2 + i) - my * depth[i] * 0.6;
       cv.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+    });
+    panels.slice(1).forEach(({ inner }, i) => {
+      const dx = Math.sin(t / (12000 + i * 3000)) * 8 - mx * 18;
+      const dy = Math.cos(t / (14000 + i * 2000)) * 6 - my * 12 - sy;
+      const z = 1.08 + Math.sin(t / 16000 + i) * 0.015;
+      inner.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${z})`;
     });
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 
-  // once in a while the scene flickers, like a bad signal (rare, brief)
-  const flicker = () => {
+  // impulse: a sudden contrast jolt on whichever scene is showing, every ~7-16s
+  const impulse = () => {
     setTimeout(() => {
-      wrap.classList.add('flicker');
-      setTimeout(() => wrap.classList.remove('flicker'), 500);
-      flicker();
-    }, 30000 + Math.random() * 45000);
+      if (!document.hidden) {
+        const p = panels[active].panel;
+        p.classList.remove('impulse'); void p.offsetWidth; p.classList.add('impulse');
+        setTimeout(() => p.classList.remove('impulse'), 650);
+      }
+      impulse();
+    }, 7000 + Math.random() * 9000);
   };
-  flicker();
+  impulse();
 }
