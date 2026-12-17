@@ -14,9 +14,9 @@ export function mountAngel({ onParry, onSecret } = {}) {
     away = true; hits++;
     onParry?.();
     if (hits === 3) onSecret?.();
-    say.textContent = hits === 3 ? 'it remembers you now.' : 'the angel ascended...';
+    say.textContent = hits === 3 ? 'it seems to like you.' : 'it flew away...';
     btn.classList.add('ascend');
-    setTimeout(() => { btn.classList.remove('ascend'); say.textContent = '...it returned.'; }, 3000);
+    setTimeout(() => { btn.classList.remove('ascend'); say.textContent = '...and came back.'; }, 3000);
     setTimeout(() => { say.textContent = ''; away = false; }, 5200);
   });
 }

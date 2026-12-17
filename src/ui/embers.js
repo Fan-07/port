@@ -12,7 +12,7 @@ export function startEmbers(canvas) {
       p.y -= p.v; p.x += Math.sin(t / 2000 + p.w) * 0.0002;
       if (p.y < -0.05) Object.assign(p, make());
       const a = Math.min(1, p.y) * 0.5;
-      ctx.fillStyle = `rgba(224,${40 + p.s * 20},20,${a.toFixed(2)})`;
+      ctx.fillStyle = `rgba(236,235,232,${(a * 0.6).toFixed(2)})`;
       ctx.fillRect(p.x * canvas.width, p.y * canvas.height, p.s * devicePixelRatio, p.s * devicePixelRatio);
     }
     requestAnimationFrame(loop);

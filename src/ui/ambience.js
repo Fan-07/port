@@ -10,7 +10,7 @@ export function mountAmbience(amb) {
   let available = !!audio;
 
   const btn = h('button', { class: 'mute', type: 'button', 'aria-label': 'toggle sound' });
-  const paint = () => { btn.textContent = isMuted() ? '♪ off' : `♪ ${available && amb.label ? amb.label : 'on'}`; };
+  const paint = () => { btn.textContent = isMuted() ? '♪ sound off' : '♪ sound on'; btn.title = available && amb?.label ? amb.label : ''; };
   btn.addEventListener('click', () => setMuted(!isMuted()));
   document.body.append(btn);
   paint();
