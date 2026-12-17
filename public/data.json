@@ -1,0 +1,75 @@
+{
+  "about": [
+    "i'm prabhav kuikel (fawn), a 16-year-old student from nepal. creator of 6+ games, open to commissions, freelance work, and technical internships.",
+    "mostly into cryptography, database management, and backend architecture. a bit taught across python, luau, and js."
+  ],
+  "skills": [
+    {
+      "name": "languages",
+      "items": [
+        "python",
+        "luau",
+        "js"
+      ]
+    },
+    {
+      "name": "domains",
+      "items": [
+        "cryptography",
+        "database",
+        "architecture",
+        "game systems"
+      ]
+    },
+    {
+      "name": "tools",
+      "items": [
+        "roblox studio",
+        "git",
+        "vs code",
+        "datastore"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "sono",
+      "url": "https://github.com/Fan-07/sono",
+      "desc": "a music player with a dot-matrix visualizer that hides encrypted messages inside songs. you can't hear them, but they show up in the spectrogram. desktop app + cli.",
+      "tags": [
+        "rust",
+        "steganography",
+        "audio"
+      ]
+    },
+    {
+      "name": "nowcast",
+      "url": "https://github.com/Fan-07/nowcast",
+      "desc": "hyper-local rain along your route, at the time you'll actually be there. built with team 17 for a pre-hackathon; i coded it.",
+      "tags": [
+        "python",
+        "weather",
+        "hackathon"
+      ]
+    },
+    {
+      "name": "the-cipher-all",
+      "url": "https://github.com/Fan-07/Cipher-Controller",
+      "desc": "roblox game built around making and solving puzzles with ciphers. in active development.",
+      "tags": [
+        "luau",
+        "cryptography"
+      ]
+    }
+  ],
+  "videos": [],
+  "links": {
+    "github": "https://github.com/Fan-07",
+    "linkedin": "https://www.linkedin.com/in/prabhav-kuikel-60b21140b/",
+    "email": "kuikelprabhav@gmail.com"
+  },
+  "ambience": {
+    "src": "/audio/ambience.mp3",
+    "label": "the fire is gone, heaven pierce her"
+  }
+}
