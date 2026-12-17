@@ -40,5 +40,9 @@ ready.then((content) => {
   });
 });
 
-import { mountScene } from './ui/scene.js';
-ready.then(() => mountScene(document.querySelector('.hero')));
+import { mountBackdrop } from './ui/scene.js';
+ready.then(() => {
+  mountBackdrop();
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+  document.querySelectorAll('.level, .card, .slot').forEach((el) => { el.classList.add('reveal'); io.observe(el); });
+});
