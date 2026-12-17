@@ -7,6 +7,7 @@ export function startEmbers(canvas) {
   const make = () => ({ x: Math.random(), y: 1 + Math.random() * 0.2, s: 1 + Math.random() * 2, v: 0.00015 + Math.random() * 0.0004, w: Math.random() * 6.28 });
   const ps = Array.from({ length: 40 }, () => ({ ...make(), y: Math.random() }));
   const loop = (t) => {
+    if (window.__hitstop) return requestAnimationFrame(loop);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const p of ps) {
       p.y -= p.v; p.x += Math.sin(t / 2000 + p.w) * 0.0002;

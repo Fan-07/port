@@ -1,5 +1,6 @@
 import { h } from './dom.js';
 import { createMeter, RANKS } from '../lib/style.js';
+import { SECRET_TOTAL } from '../lib/secrets.js';
 
 // laid-back style meter: bottom-right, small, decays slowly.
 export function mountHud() {
@@ -9,7 +10,8 @@ export function mountHud() {
   document.body.append(h('aside', { class: 'hud', 'aria-hidden': 'true' },
     h('span', { class: 'hud-label', text: 'style' }), rankEl, h('div', { class: 'hud-bar' }, bar), feed));
 
-  let clicks = 0, secrets = 0;
+  let clicks = 0;
+  const secrets = new Set();
   const meter = createMeter({
     decayPerSec: 6,
     initialBest: localStorage.getItem('uk-best') || 'D',
@@ -28,7 +30,7 @@ export function mountHud() {
     localStorage.setItem('uk-best', meter.best());
     document.getElementById('r-style').textContent = meter.best();
     document.getElementById('r-clicks').textContent = clicks;
-    document.getElementById('r-secrets').textContent = `${secrets} / 1`;
+    document.getElementById('r-secrets').textContent = `${secrets.size} / ${SECRET_TOTAL}`;
   };
 
   let last = performance.now();
@@ -50,7 +52,7 @@ export function mountHud() {
 
   return {
     parry: () => meter.add(50, 'parry'),
-    secret: () => { if (!secrets) { secrets = 1; meter.add(100, 'secret found'); } },
+    secret: (id) => { if (!secrets.has(id)) { secrets.add(id); meter.add(100, 'secret found'); } },
   };
 }
 

@@ -101,7 +101,7 @@ function drawFront(w, h, r) {
 const SCENES = [
   { sections: ['top'] },
   { img: '/img/bg-sun.webp', sections: ['about', 'weapons'] },
-  { img: '/img/bg-lineart.webp', sections: ['projects', 'footage', 'testaments', 'contact'] },
+  { img: '/img/bg-lineart.png', sections: ['projects', 'footage', 'testaments', 'contact'] },
 ];
 
 export function mountBackdrop() {
@@ -154,6 +154,7 @@ export function mountBackdrop() {
   addEventListener('pointermove', (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; });
   const depth = [6, 12, 22];
   const tick = (t) => {
+    if (window.__hitstop) return requestAnimationFrame(tick);
     mx += (tx - mx) * 0.03; my += (ty - my) * 0.03;
     const sy = scrollY * 0.03;
     inkLayers.forEach((cv, i) => {

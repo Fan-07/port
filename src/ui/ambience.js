@@ -6,7 +6,7 @@ const VOLUME = 0.08;
 // one quiet looping track. fades in after the first interaction (browsers block autoplay).
 export function mountAmbience(amb) {
   const audio = amb ? new Audio(amb.src) : null;
-  if (audio) { audio.loop = true; audio.volume = 0; audio.preload = 'none'; }
+  if (audio) { audio.loop = true; audio.volume = 0; audio.preload = 'auto'; }
   let available = !!audio;
 
   const btn = h('button', { class: 'mute', type: 'button', 'aria-label': 'toggle sound' });
@@ -27,7 +27,7 @@ export function mountAmbience(amb) {
   };
   const start = () => {
     if (!audio || isMuted() || !available) return;
-    audio.play().then(() => fadeTo(VOLUME)).catch(() => { available = false; paint(); });
+    audio.play().then(() => fadeTo(VOLUME)).catch(() => { addEventListener('pointerdown', start, { once: true }); });
   };
   audio?.addEventListener('error', () => { available = false; paint(); });
   addEventListener('pointerdown', start, { once: true });
