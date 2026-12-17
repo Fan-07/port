@@ -102,3 +102,27 @@ main > .level { max-width: 1040px; margin: 0 auto; padding: 110px 24px 40px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; }
 }
+
+/* hud */
+.hud { position: fixed; right: 22px; bottom: 22px; z-index: 55; width: 150px; text-align: right; pointer-events: none; }
+.hud-label { color: var(--dim); font-size: 16px; letter-spacing: .3em; text-transform: uppercase; display: block; }
+.hud-rank { font: 700 42px/1 var(--display); color: var(--dim); transition: color .4s; display: block; }
+.hud-rank[data-rank="B"], .hud-rank[data-rank="A"] { color: var(--gold); }
+.hud-rank[data-rank="S"], .hud-rank[data-rank="SS"], .hud-rank[data-rank="SSS"], .hud-rank[data-rank="ULTRAKILL"] { color: var(--red); }
+.hud-rank[data-rank="ULTRAKILL"] { font-size: 30px; }
+.hud-bar { height: 3px; background: #1a0a0a; margin-top: 4px; } .hud-bar i { display: block; height: 100%; background: var(--red); transition: width .3s; }
+.hud-feed p { font-size: 17px; color: var(--text); animation: fadeup 1.8s ease-out forwards; }
+@keyframes fadeup { from { opacity: 1; } to { opacity: 0; transform: translateY(-8px); } }
+
+/* sound toggle */
+.mute { position: fixed; left: 22px; bottom: 22px; z-index: 55; font: 18px var(--body); color: var(--dim); background: #000a; border: 1px solid var(--edge); padding: 4px 12px; cursor: pointer; }
+.mute:hover { color: var(--text); border-color: var(--red-dim); }
+
+/* angel */
+.angel-mount { position: absolute; right: 8%; bottom: 14%; display: flex; flex-direction: column; align-items: center; }
+.angel { background: none; border: 0; cursor: pointer; animation: hover 5s ease-in-out infinite; transition: transform 1.4s ease-in, opacity 1.4s ease-in; }
+.angel img { image-rendering: pixelated; filter: drop-shadow(0 0 14px rgba(232,196,106,.35)); display: block; }
+.angel.ascend { transform: translateY(-120vh); opacity: 0; animation: none; }
+.angel-say { min-height: 26px; color: var(--gold); font-size: 18px; }
+@keyframes hover { 50% { transform: translateY(-10px); } }
+@media (max-width: 900px) { .angel-mount { position: static; margin-top: 30px; } .hud { display: none; } }
