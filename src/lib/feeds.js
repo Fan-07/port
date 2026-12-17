@@ -5,14 +5,14 @@ export async function loadTestaments(fetchFn = fetch) {
   try {
     const r = await fetchFn(`https://api.github.com/repos/${REPO}/issues?labels=${LABEL}&state=open&sort=created&direction=asc&per_page=30`);
     if (r.status === 403) return { ok: false, message: 'rate limited, try again in a bit.' };
-    if (!r.ok) return { ok: false, message: `the testaments got lost in the void (http ${r.status}).` };
+    if (!r.ok) return { ok: false, message: `couldn't load the guestbook (http ${r.status}).` };
     const issues = await r.json();
     return {
       ok: true,
       entries: issues.filter((i) => !i.pull_request).map((i) => ({ name: i.title, body: i.body || '', date: i.created_at })),
     };
   } catch {
-    return { ok: false, message: 'the testaments got lost in the void.' };
+    return { ok: false, message: "couldn't load the guestbook." };
   }
 }
 

@@ -1,9 +1,9 @@
 body.admin { padding: 40px 20px; }
 .admin-form { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; }
-.admin-form h1 { font: 700 40px var(--display); color: var(--red); text-transform: uppercase; }
-.field { display: grid; gap: 4px; } .field > span { color: var(--dim); text-transform: uppercase; letter-spacing: .15em; font-size: 17px; }
-.field small { color: #555; font-size: 16px; }
-.admin-form input, .admin-form textarea { font: 20px var(--body); color: var(--text); background: var(--panel); border: 1px solid var(--edge); padding: 6px 10px; width: 100%; }
+.admin-form h1 { font: 400 30px var(--display); }
+.field { display: grid; gap: 4px; } .field > span { color: var(--dim); text-transform: uppercase; letter-spacing: .15em; font-size: 11px; }
+.field small { color: #555; font-size: 11px; }
+.admin-form input, .admin-form textarea { font: 14px var(--body); color: var(--text); background: var(--panel); border: 1px solid var(--edge); padding: 6px 10px; width: 100%; }
 .admin-form input:focus, .admin-form textarea:focus { outline: 1px solid var(--red); }
 .proj-row { border: 1px solid var(--edge); padding: 10px; display: grid; gap: 6px; margin-bottom: 8px; }
 .status.ok { color: #3ddc84; } .status.err { color: var(--red); }

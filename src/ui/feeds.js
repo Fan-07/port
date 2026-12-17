@@ -8,7 +8,7 @@ export async function mountTestaments() {
   const list = document.getElementById('testament-list');
   const r = await loadTestaments();
   if (!r.ok) return list.replaceChildren(h('p', { text: r.message }));
-  if (!r.entries.length) return list.replaceChildren(h('p', { text: 'no testaments yet. be the first.' }));
+  if (!r.entries.length) return list.replaceChildren(h('p', { text: 'nobody here yet. be the first.' }));
   list.replaceChildren(...r.entries.map((e) =>
     h('article', { class: 'testament' },
       h('strong', { text: e.name }),
@@ -20,7 +20,7 @@ export function mountPresence() {
   const el = document.getElementById('presence');
   const paint = async () => {
     const p = await loadPresence(fetch, DISCORD_ID);
-    const label = p.online ? `v1 // ${p.status === 'dnd' ? 'busy' : p.status}${p.activity ? ` // playing ${p.activity}` : ''}` : `v1 // ${p.status}`;
+    const label = p.online ? `${p.status === 'dnd' ? 'busy' : p.status}${p.activity ? ` · playing ${p.activity}` : ''}` : 'offline';
     el.replaceChildren(h('span', { class: `dot ${p.online ? p.status : ''}` }), ' ', label);
   };
   paint();
@@ -30,7 +30,7 @@ export function mountPresence() {
 export async function mountContributions() {
   const el = document.getElementById('contrib');
   const days = await loadContributions(fetch, 'Fan-07');
-  if (!days.length) return (el.textContent = 'no signal from github.');
+  if (!days.length) return (el.textContent = "couldn't load github activity.");
   const first = new Date(days[0].date).getDay();
   el.replaceChildren(
     ...Array.from({ length: first }, () => h('i', { style: 'visibility:hidden' })),

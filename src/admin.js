@@ -54,7 +54,7 @@ async function boot() {
   const projects = h('div', {}, ...c.projects.map(projectRow));
 
   const form = h('form', { class: 'admin-form' },
-    h('h1', { text: 'admin // terminal' }),
+    h('h1', { text: 'admin' }),
     field('github token', token, 'fine-grained token, only Fan-07/port, contents: read & write. stays in this browser.'),
     h('button', { type: 'button', class: 'btn', text: 'forget token', onclick: () => { localStorage.removeItem(TOKEN_KEY); token.value = ''; } }),
     field('about', area('about', c.about.join('\n\n'), 6), 'blank line between paragraphs.'),
