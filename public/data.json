@@ -1,0 +1,29 @@
+{
+  "about": [
+    "i'm prabhav kuikel (fawn), a 16-year-old student from nepal. creator of 6+ games, open to commissions, freelance work, and technical internships.",
+    "mostly into cryptography, database management, and backend architecture. a bit taught across python, luau, and js."
+  ],
+  "skills": [
+    { "name": "languages", "items": ["python", "luau", "js"] },
+    { "name": "domains", "items": ["cryptography", "database", "architecture", "game systems"] },
+    { "name": "tools", "items": ["roblox studio", "git", "vs code", "datastore"] }
+  ],
+  "projects": [
+    { "name": "the-cipher-all", "url": "https://github.com/Fan-07/Cipher-Controller", "desc": "roblox game built around making and solving puzzles with ciphers. in active development.", "tags": ["luau", "cryptography"] },
+    { "name": "datastore-manager", "url": "https://github.com/Fan-07/datastore-manager", "desc": "roblox datastore wrapper with retries, session-locking, and schema-safe reads/writes.", "tags": ["luau", "datastore"] },
+    { "name": "binary-clamp", "url": "https://github.com/Fan-07/higher-binary-crypt-clamp", "desc": "clamping and converting values across binary boundaries without overflow.", "tags": ["luau", "utility"] },
+    { "name": "ui-property-handler", "url": "https://github.com/Fan-07/UI-Guide-and-Property-handling", "desc": "centralized ui property handling: declarative styling, state-driven updates.", "tags": ["luau", "ui/ux"] },
+    { "name": "checkpoint-project", "url": "https://github.com/Fan-07/rblxstudio-checkpoint-project", "desc": "modular checkpoint framework, fully configurable through name changes alone.", "tags": ["luau", "modular"] },
+    { "name": "weathercontroller", "url": "https://github.com/Fan-07/weathersystemproject", "desc": "weather controlling tool, gui included.", "tags": ["python"] }
+  ],
+  "videos": [
+    { "id": "A1Eqcgrdcv4", "title": "ongoing project: the cipher-all" },
+    { "id": "9GL4vlxHhEY", "title": "main menu camera script" }
+  ],
+  "links": {
+    "github": "https://github.com/Fan-07",
+    "linkedin": "https://www.linkedin.com/in/prabhav-kuikel-60b21140b/",
+    "email": "kuikelprabhav@gmail.com"
+  },
+  "ambience": { "src": "/audio/ambience.mp3", "label": "the fire is gone, heaven pierce her" }
+}
