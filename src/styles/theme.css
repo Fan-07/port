@@ -134,9 +134,10 @@ main > .level { max-width: 1040px; margin: 0 auto; padding: 110px 24px 40px; }
 
 /* parry */
 .parry-arm { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; object-position: left bottom; z-index: 66; pointer-events: none; opacity: 0; }
-.parry-arm.show { opacity: 1; }
+.parry-arm.show { opacity: 1; animation: arm-in .18s ease-out; }
+@keyframes arm-in { from { opacity: 0; transform: translate(-6%, 8%); } }
 .parry-flash { position: fixed; inset: 0; z-index: 67; background: #fff; opacity: 0; pointer-events: none; }
-body.hitstop *:not(.parry-flash), body.hitstop *::before, body.hitstop *::after { animation-play-state: paused !important; transition: none !important; }
+body.hitstop *:not(.parry-flash):not(.parry-arm), body.hitstop *::before, body.hitstop *::after { animation-play-state: paused !important; transition: none !important; }
 body.parry-frame .backdrop { filter: invert(1) contrast(1.8) saturate(1.4); }
 body.parry-frame .bd.on { opacity: .9 !important; }
 body.parry-frame .bd:not(.on) { opacity: .25 !important; }

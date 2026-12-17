@@ -81,7 +81,8 @@ export function mountAngel({ onParry, onSecret } = {}) {
 
   // the parry arm is V1's real arm, keyed out of a green-screen clip (scripts/key-parry.sh).
   // the clip starts with the arm already out and holding (the game's hitstop, ~0.37s), then pulls back.
-  const HOLD = 370, CLIP = 720;
+  // RATE slows the clip down; the freeze and the hide stretch with it.
+  const RATE = 0.55, HOLD = Math.round(370 / RATE), CLIP = Math.round(720 / RATE);
   const canAlphaVideo = !!document.createElement('video').canPlayType('video/webm; codecs="vp9"') && !/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
   const arm = canAlphaVideo
     ? h('video', { class: 'parry-arm', src: '/parry/parry.webm', muted: true, playsinline: true, preload: 'auto', 'aria-hidden': 'true' })
@@ -109,13 +110,13 @@ export function mountAngel({ onParry, onSecret } = {}) {
     sfx.parry();
     onParry?.();
     arm.classList.add('show');
-    if (canAlphaVideo) { arm.currentTime = 0; arm.play().catch(() => {}); }
+    if (canAlphaVideo) { arm.currentTime = 0; arm.playbackRate = RATE; arm.play().catch(() => {}); }
     document.body.classList.add('hitstop', 'parry-frame');
     window.__hitstop = true;
     btn.classList.add('struck');
     flash.style.transition = 'none';
     flash.style.opacity = '0.85';
-    requestAnimationFrame(() => { flash.style.transition = 'opacity .25s ease-out'; flash.style.opacity = '0'; });
+    requestAnimationFrame(() => { flash.style.transition = 'opacity .45s ease-out'; flash.style.opacity = '0'; });
     await wait(reduce ? 150 : HOLD);
 
     // 2. release: the page moves again, the angel gets knocked away, the arm follows through and pulls back
@@ -125,7 +126,7 @@ export function mountAngel({ onParry, onSecret } = {}) {
     const away = Math.random() < 0.5 ? -1 : 1;
     btn.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${away * 700}px, -500px) rotate(${away * 540}deg) scale(.6)`, opacity: 0 }],
       { duration: 650, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' });
-    if (!canAlphaVideo) arm.animate([{ transform: 'none' }, { transform: 'translate(-30%, 60%)' }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
+    if (!canAlphaVideo) arm.animate([{ transform: 'none' }, { transform: 'translate(-30%, 60%)' }], { duration: 550, easing: 'ease-in', fill: 'forwards' });
     setTimeout(() => { arm.classList.remove('show'); arm.getAnimations().forEach((x) => x.cancel()); if (canAlphaVideo) arm.pause(); }, CLIP - HOLD + 40);
     toast.textContent = hits === 3 ? 'parried three times. it seems to like you.' : LINES[(hits - 1) % LINES.length];
     toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3200);
