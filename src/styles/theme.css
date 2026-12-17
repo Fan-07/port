@@ -130,3 +130,15 @@ main > .level { max-width: 1040px; margin: 0 auto; padding: 110px 24px 40px; }
 .angel-say { min-height: 22px; color: var(--dim); font: italic 16px var(--serif); }
 @keyframes hover { 50% { transform: translateY(-10px); } }
 @media (max-width: 900px) { .angel-mount { position: static; margin-top: 30px; } .hud { display: none; } }
+
+/* hero scene */
+.hero { overflow: hidden; }
+.hero > *:not(.scene) { position: relative; z-index: 1; }
+.hero > .scroll-hint, .hero > .angel-mount { position: absolute; }
+.scene { position: absolute; inset: -5%; z-index: 0; pointer-events: none; opacity: .32; filter: contrast(1.05);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent 98%); mask-image: linear-gradient(#000 55%, transparent 98%); }
+.scene-layer { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
+.scene.flicker { animation: flicker .5s steps(1); }
+@keyframes flicker { 20%, 60% { opacity: .12; } 40% { opacity: .45; filter: invert(1) hue-rotate(180deg); } }
+.hero::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, rgba(7,7,7,.65) 0%, rgba(7,7,7,.2) 45%, transparent 70%); }
