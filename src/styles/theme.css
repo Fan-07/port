@@ -163,3 +163,23 @@ main > .level { max-width: 1040px; margin: 0 auto; padding: 110px 24px 40px; }
 .about-head strong { font: 16px var(--display); display: block; }
 .about-head span { color: var(--dim); font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .bd.impulse .bd-inner, .bd.on.impulse { animation: none; } .reveal { opacity: 1; transform: none; } }
+
+/* steganography decode mode */
+.decode-btn { position: fixed; left: 130px; bottom: 22px; z-index: 55; font: 11px var(--body); color: var(--dim); background: #000a; border: 1px solid var(--edge); padding: 4px 12px; cursor: pointer; }
+.decode-btn:hover, .decoding .decode-btn { color: var(--text); border-color: var(--red-dim); }
+.hint-2 { margin-top: 8px; }
+.decode-sweep { position: fixed; left: 0; right: 0; top: 0; height: 140px; z-index: 58; pointer-events: none; opacity: 0;
+  background: linear-gradient(transparent, rgba(224,0,11,.08) 70%, rgba(224,0,11,.5) 98%, transparent); }
+.decode-sweep.run { animation: sweep 1.4s cubic-bezier(.5,0,.5,1); }
+@keyframes sweep { 0% { opacity: 1; transform: translateY(-140px); } 100% { opacity: 1; transform: translateY(100vh); } }
+.decoding #app p, .decoding #app li { text-shadow: 0 0 0 transparent; }
+.decoding .panel, .decoding .card, .decoding .slot { border-style: dashed; border-color: #3a1515; }
+.stego-reveal { display: block; margin-top: 8px; padding: 6px 10px; background: rgba(224,0,11,.08); border-left: 1px dashed var(--red);
+  color: var(--text); font: italic 17px var(--serif); animation: reveal .8s steps(6); }
+.stego-reveal span { font: 10px var(--display); color: var(--red); letter-spacing: .15em; margin-right: 6px; font-style: normal; }
+@keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.decode-card { position: fixed; left: 22px; bottom: 60px; z-index: 56; max-width: 340px; padding: 12px 14px; font-size: 12px;
+  background: rgba(10,10,10,.88); border: 1px dashed var(--red-dim); opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s; pointer-events: none; }
+.decode-card.show { opacity: 1; transform: none; }
+.decode-card p + p { margin-top: 4px; color: var(--dim); }
+@media (max-width: 720px) { .decode-btn { left: auto; right: 22px; } }

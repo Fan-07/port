@@ -27,12 +27,14 @@ import { initSound } from './ui/sound.js';
 import { mountAmbience } from './ui/ambience.js';
 import { mountHud } from './ui/hud.js';
 import { mountAngel } from './ui/angel.js';
+import { mountDecode } from './ui/decode.js';
 
 initSound();
 ready.then((content) => {
   mountAmbience(content.ambience);
   const hud = mountHud();
-  mountAngel({ onParry: hud.parry, onSecret: hud.secret });
+  mountAngel({ onParry: hud.parry, onSecret: () => hud.secret('angel') });
+  mountDecode({ onFound: hud.secret });
   document.getElementById('copy-email')?.addEventListener('click', async (e) => {
     try { await navigator.clipboard.writeText(content.links.email); e.target.textContent = 'copied'; }
     catch { e.target.textContent = content.links.email; }

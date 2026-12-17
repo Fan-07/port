@@ -1,5 +1,7 @@
 import { h } from './dom.js';
 import { mailtoUrl, gmailUrl } from '../lib/contact.js';
+import { zwEncode } from '../lib/stego.js';
+import { SECRETS, SECRET_TOTAL } from '../lib/secrets.js';
 
 const level = (id, num, title, sub, ...body) =>
   h('section', { id, class: 'level', 'data-level': num },
@@ -21,6 +23,7 @@ function hero(c) {
       c.links.linkedin && h('a', { href: c.links.linkedin, ...ext, text: 'linkedin' }),
       h('a', { href: '#contact', text: 'contact' })),
     h('p', { class: 'hint', text: '* press SPACE to open the guestbook' }),
+    h('p', { class: 'hint hint-2', text: '* press D to decode what this page is hiding' }),
     h('div', { id: 'angel', class: 'angel-mount' }),
     h('a', { class: 'scroll-hint', href: '#about', text: 'scroll' }));
 }
@@ -39,7 +42,7 @@ export function renderSections(root, c) {
           h('div', { class: 'about-head' },
             h('img', { src: '/img/pfp.webp', alt: 'profile picture' }),
             h('div', {}, h('strong', { text: 'prabhav kuikel' }), h('span', { text: 'fawn · 16 · nepal' }), h('p', { class: 'hero-status', id: 'presence' }, h('span', { class: 'dot' }), ' checking...'))),
-          ...c.about.map((p) => h('p', { text: p }))),
+          ...c.about.map((p, i) => h('p', { text: i === 0 ? p + zwEncode(SECRETS.about) : p }))),
         h('div', { class: 'panel' },
           h('p', { class: 'panel-label', text: 'github activity' }),
           h('div', { id: 'contrib', class: 'contrib', text: 'loading...' }))),
@@ -54,7 +57,7 @@ export function renderSections(root, c) {
           h('a', { class: 'card', href: p.url || null, target: '_blank', rel: 'noopener' },
             h('span', { class: 'card-kicker', text: `repo ${pad(i + 1)}` }),
             h('h3', { text: p.name }),
-            h('p', { text: p.desc }),
+            h('p', { text: p.name === 'sono' ? p.desc + zwEncode(SECRETS.sono) : p.desc }),
             h('div', { class: 'tags' }, ...p.tags.map((t) => h('span', { text: t }))))))),
       c.videos.length > 0 && level('footage', '1-2', 'videos', null,
         h('div', { class: 'videos' }, ...c.videos.map((v) =>
@@ -77,7 +80,7 @@ export function renderSections(root, c) {
           h('p', { class: 'small' }, 'no mail app? copy it: ', h('span', { class: 'red', text: c.links.email }))))),
     h('footer', { class: 'results' },
       h('p', { class: 'results-line' },
-        ...[['time', 'r-time', '0:00'], ['clicks', 'r-clicks', '0'], ['best style', 'r-style', 'D'], ['secrets', 'r-secrets', '0 / 1']]
+        ...[['time', 'r-time', '0:00'], ['clicks', 'r-clicks', '0'], ['best style', 'r-style', 'D'], ['secrets', 'r-secrets', `0 / ${SECRET_TOTAL}`]]
           .flatMap(([k, id, v], n) => [n ? ' · ' : '', `${k} `, h('span', { id, text: v })])),
-      h('p', { class: 'small', text: `${new Date().getFullYear()} prabhav kuikel. thanks for stopping by.` })));
+      h('p', { class: 'small', text: `${new Date().getFullYear()} prabhav kuikel. thanks for stopping by.${zwEncode(SECRETS.footer)}` })));
 }
