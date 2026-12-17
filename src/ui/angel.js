@@ -47,23 +47,36 @@ function angelSvg(p) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 28" width="96" height="112" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
 }
 
-const LINES = ['parried.', 'it got knocked clean off.', 'it came back in a different light.', 'again?', 'it keeps coming back.'];
+const LINES = ['parried. it landed somewhere else on the page.', 'knocked clean off. go find it.', 'it came back in a different light, somewhere.', 'again? it\'s hiding further down.', 'it keeps coming back.'];
 
-// pick a spot in the hero that keeps clear of the name in the middle
+// spots live anywhere on the page: a section, a side (the gutter beside the content), and how far down it.
+const SECTIONS = ['top', 'about', 'weapons', 'projects', 'testaments', 'contact'];
+
 function randomSpot(prev) {
-  for (let i = 0; i < 20; i++) {
-    const left = Math.random() < 0.5 ? 5 + Math.random() * 22 : 70 + Math.random() * 20;
-    const top = 14 + Math.random() * 60;
-    if (!prev || Math.hypot(left - prev.left, top - prev.top) > 25) return { left, top };
-  }
-  return { left: 80, top: 60 };
+  const ids = SECTIONS.filter((id) => document.getElementById(id) && id !== prev?.id);
+  return { id: ids[Math.floor(Math.random() * ids.length)], side: Math.random() < 0.5 ? 'left' : 'right', fy: 0.15 + Math.random() * 0.7 };
+}
+
+function spotToPx({ id, side, fy }) {
+  const sec = document.getElementById(id);
+  const app = document.getElementById('app').getBoundingClientRect();
+  const r = sec.getBoundingClientRect();
+  const content = sec.querySelector('.panel, .grid, .slots') || sec;
+  const cr = content.getBoundingClientRect();
+  const gutter = side === 'left' ? cr.left : innerWidth - cr.right;
+  // middle of the gutter if there's room, otherwise hug the edge
+  const x = gutter > 160 ? (side === 'left' ? gutter / 2 : innerWidth - gutter / 2) : side === 'left' ? 64 : innerWidth - 64;
+  return { x, y: r.top - app.top + r.height * fy };
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function mountAngel({ onParry, onSecret } = {}) {
   const mount = document.getElementById('angel');
+  document.getElementById('app').append(mount); // lives on the whole page, not just the hero
   const say = h('p', { class: 'angel-say' });
+  const toast = h('p', { class: 'angel-toast', role: 'status' });
+  document.body.append(toast);
   const btn = h('button', { class: 'angel', type: 'button', 'aria-label': 'a lower angel. click to parry it', 'data-sfx': 'none' });
   mount.append(btn, say);
 
@@ -72,13 +85,14 @@ export function mountAngel({ onParry, onSecret } = {}) {
   const flash = h('div', { class: 'parry-flash', 'aria-hidden': 'true' });
   document.body.append(arm, flash);
 
-  let palette = 0, spot = { left: 80, top: 62 }, busy = false, hits = 0;
+  let palette = 0, spot = { id: 'top', side: 'right', fy: 0.7 }, busy = false, hits = 0;
   const paint = () => {
     const p = PALETTES[palette];
     btn.innerHTML = angelSvg(p);
     btn.style.setProperty('--glow', p.glow);
   };
-  const place = () => { mount.style.left = `${spot.left}%`; mount.style.top = `${spot.top}%`; };
+  const place = () => { const { x, y } = spotToPx(spot); mount.style.left = `${x}px`; mount.style.top = `${y}px`; };
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(place, 200); });
   paint(); place();
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -120,7 +134,8 @@ export function mountAngel({ onParry, onSecret } = {}) {
     const kx = -Math.cos(ang) * 900, ky = -Math.sin(ang) * 900;
     btn.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${kx}px, ${ky}px) rotate(${kx > 0 ? 540 : -540}deg) scale(.6)`, opacity: 0 }],
       { duration: 650, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' });
-    say.textContent = hits === 3 ? 'parried three times. it seems to like you.' : LINES[(hits - 1) % LINES.length];
+    toast.textContent = hits === 3 ? 'parried three times. it seems to like you.' : LINES[(hits - 1) % LINES.length];
+    toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3200);
     if (hits === 3) onSecret?.();
     if (!reduce) arm.animate([{ transform: pose(0) }, { transform: pose(dist) }], { duration: 240, delay: 90, easing: 'ease-in', fill: 'forwards' });
     setTimeout(() => { arm.style.display = 'none'; arm.getAnimations().forEach((x) => x.cancel()); }, reduce ? 0 : 360);
@@ -135,8 +150,7 @@ export function mountAngel({ onParry, onSecret } = {}) {
     paint(); place();
     btn.animate([{ opacity: 0, transform: 'translateY(-40px) scale(.7)', filter: 'brightness(4)' }, { opacity: 1, transform: 'none', filter: 'none' }],
       { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    await wait(1600);
-    say.textContent = '';
+    await wait(400);
     busy = false;
   });
 }
