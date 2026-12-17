@@ -20,7 +20,24 @@ function tone(freq, dur, vol, type = 'square') {
   o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
 }
 
+function noise(dur, vol, hp = 2000) {
+  if (muted || !ctx) return;
+  const buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
+  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  f.type = 'highpass'; f.frequency.value = hp; g.gain.value = vol;
+  src.buffer = buf; src.connect(f).connect(g).connect(ctx.destination); src.start();
+}
+
 export const sfx = {
+  none: () => {},
+  // metallic clang: a sharp crack of noise, two ringing partials, and a low thump
+  parry: () => {
+    noise(0.12, 0.35, 1800);
+    tone(1480, 0.55, 0.06, 'triangle'); tone(2230, 0.4, 0.035, 'square'); tone(3150, 0.25, 0.02, 'triangle');
+    tone(95, 0.18, 0.12, 'sine');
+  },
   hover: () => tone(1200, 0.03, 0.012),
   click: () => { tone(660, 0.05, 0.03); setTimeout(() => tone(990, 0.05, 0.025), 40); },
   back: () => tone(440, 0.07, 0.03, 'triangle'),

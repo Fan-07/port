@@ -1,22 +1,142 @@
 import { h } from './dom.js';
+import { ARM_SVG, ARM_W, ARM_H } from './arm.js';
+import { sfx } from './sound.js';
 
-// the lower angel. click it and it ascends, then drifts back down.
+// the lower angel, as a pixel map. letters pick colours from the current palette.
+const ART = `
+.........HHHHHH.........
+.......HH......HH.......
+.........HHHHHH.........
+........................
+..W.......GGGG.......W..
+.WWW.....GMMMMG.....WWW.
+WWwWW....GMMMMG....WWwWW
+.WWwWW....GGGG....WWwWW.
+..WWwWW..GRRRRG..WWwWW..
+...WWwWWGRRRRRRGWWwWW...
+....WWwWRRRRRRRRWwWW....
+..W..WWRRRGRRGRRRWW..W..
+.WWW..RRRRGRRGRRRR..WWW.
+WWwWW.RRRRGGGGRRRR.WWwWW
+.WWwWWRRRRRGGRRRRRWWwWW.
+..WWwWRRRRRGGRRRRRWwWW..
+...WWRRRRRRGGRRRRRRWW...
+.....RRRRRRGGRRRRRR.....
+.....RRRRRRGGRRRRRR.....
+......RRRRRGGRRRRR......
+......RRRRRGGRRRRR......
+.......RRRRGGRRRR.......
+........RRRGGRRR........
+.........RRGGRR.........
+..........RGGR..........
+...........GG...........
+...........GG...........
+............G...........`.trim().split('\n');
+
+const PALETTES = [
+  { name: 'gold', H: '#f6d77a', G: '#e8c46a', M: '#fff6d8', R: '#f2efe9', W: '#e9e4da', w: '#c9a54a', glow: '232,196,106' },
+  { name: 'crimson', H: '#ff8a7a', G: '#d10a0f', M: '#ffd6d0', R: '#2a0c0e', W: '#e0d6d6', w: '#8a0a10', glow: '224,0,11' },
+  { name: 'azure', H: '#bfe6ff', G: '#4aa8ff', M: '#eaf6ff', R: '#e8f0f7', W: '#d4e2ef', w: '#2f6ea8', glow: '95,180,255' },
+  { name: 'violet', H: '#e3c8ff', G: '#9b6bff', M: '#f5ecff', R: '#1c1426', W: '#dcd2ea', w: '#5b3ea8', glow: '155,107,255' },
+  { name: 'jade', H: '#c9ffd9', G: '#3ddc84', M: '#eafff1', R: '#e9f3ec', W: '#cfe3d6', w: '#1f8a52', glow: '61,220,132' },
+  { name: 'ash', H: '#ffffff', G: '#9aa3ad', M: '#ffffff', R: '#0e0f11', W: '#c4c8cc', w: '#5a6068', glow: '220,220,230' },
+];
+
+function angelSvg(p) {
+  const rects = ART.flatMap((row, y) => [...row].map((c, x) => (p[c] ? `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${p[c]}"/>` : ''))).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 28" width="96" height="112" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+}
+
+const LINES = ['parried.', 'it got knocked clean off.', 'it came back in a different light.', 'again?', 'it keeps coming back.'];
+
+// pick a spot in the hero that keeps clear of the name in the middle
+function randomSpot(prev) {
+  for (let i = 0; i < 20; i++) {
+    const left = Math.random() < 0.5 ? 5 + Math.random() * 22 : 70 + Math.random() * 20;
+    const top = 14 + Math.random() * 60;
+    if (!prev || Math.hypot(left - prev.left, top - prev.top) > 25) return { left, top };
+  }
+  return { left: 80, top: 60 };
+}
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
 export function mountAngel({ onParry, onSecret } = {}) {
   const mount = document.getElementById('angel');
   const say = h('p', { class: 'angel-say' });
-  const btn = h('button', { class: 'angel', type: 'button', 'aria-label': 'a lower angel. click to say hi', 'data-sfx': 'confirm' },
-    h('img', { src: '/img/angel.svg', alt: '', width: 96, height: 112 }));
-  mount.append(say, btn);
+  const btn = h('button', { class: 'angel', type: 'button', 'aria-label': 'a lower angel. click to parry it', 'data-sfx': 'none' });
+  mount.append(btn, say);
 
-  let away = false, hits = 0;
-  btn.addEventListener('click', () => {
-    if (away) return;
-    away = true; hits++;
+  const arm = h('div', { class: 'parry-arm', 'aria-hidden': 'true' });
+  arm.innerHTML = ARM_SVG;
+  const flash = h('div', { class: 'parry-flash', 'aria-hidden': 'true' });
+  document.body.append(arm, flash);
+
+  let palette = 0, spot = { left: 80, top: 62 }, busy = false, hits = 0;
+  const paint = () => {
+    const p = PALETTES[palette];
+    btn.innerHTML = angelSvg(p);
+    btn.style.setProperty('--glow', p.glow);
+  };
+  const place = () => { mount.style.left = `${spot.left}%`; mount.style.top = `${spot.top}%`; };
+  paint(); place();
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  btn.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true; hits++;
+    const r = btn.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const ox = innerWidth + 60, oy = innerHeight + 80; // the arm comes from bottom-right, like a first-person punch
+    const ang = Math.atan2(oy - cy, ox - cx);
+    const dist = Math.hypot(ox - cx, oy - cy) + 60;
+    const scale = Math.min(1, Math.max(0.55, innerWidth / 1600));
+    Object.assign(arm.style, { left: `${cx - 10}px`, top: `${cy - ARM_H / 2}px`, display: 'block' });
+    const pose = (d) => `rotate(${ang}rad) scale(${scale}) translateX(${d}px)`;
+
+    // 1. punch in
+    // (timers drive the sequence so a throttled tab can't stall it)
+    if (!reduce) {
+      arm.animate([{ transform: pose(dist) }, { transform: pose(0) }], { duration: 110, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' });
+      await wait(110);
+    }
+
+    // 2. impact: hitstop. everything freezes, the screen flashes, the background flips
+    sfx.parry();
     onParry?.();
+    document.body.classList.add('hitstop', 'parry-frame');
+    window.__hitstop = true;
+    btn.classList.add('struck');
+    flash.style.opacity = "0.6";
+    await wait(reduce ? 120 : 260);
+
+    // 3. release: flash fades, the angel gets knocked away along the punch
+    window.__hitstop = false;
+    document.body.classList.remove('hitstop', 'parry-frame');
+    flash.style.transition = 'opacity .32s ease-out';
+    flash.style.opacity = '0';
+    document.getElementById('app').animate([{ transform: 'translate(6px,-4px)' }, { transform: 'translate(-5px,3px)' }, { transform: 'none' }], { duration: 170 });
+    const kx = -Math.cos(ang) * 900, ky = -Math.sin(ang) * 900;
+    btn.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${kx}px, ${ky}px) rotate(${kx > 0 ? 540 : -540}deg) scale(.6)`, opacity: 0 }],
+      { duration: 650, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' });
+    say.textContent = hits === 3 ? 'parried three times. it seems to like you.' : LINES[(hits - 1) % LINES.length];
     if (hits === 3) onSecret?.();
-    say.textContent = hits === 3 ? 'it seems to like you.' : 'it flew away...';
-    btn.classList.add('ascend');
-    setTimeout(() => { btn.classList.remove('ascend'); say.textContent = '...and came back.'; }, 3000);
-    setTimeout(() => { say.textContent = ''; away = false; }, 5200);
+    if (!reduce) arm.animate([{ transform: pose(0) }, { transform: pose(dist) }], { duration: 240, delay: 90, easing: 'ease-in', fill: 'forwards' });
+    setTimeout(() => { arm.style.display = 'none'; arm.getAnimations().forEach((x) => x.cancel()); }, reduce ? 0 : 360);
+    setTimeout(() => { flash.style.transition = ''; }, 400);
+
+    // 4. it comes back somewhere else, in new colours
+    await wait(1400);
+    btn.classList.remove('struck');
+    btn.getAnimations().forEach((a) => a.cancel());
+    palette = (palette + 1 + Math.floor(Math.random() * (PALETTES.length - 1))) % PALETTES.length;
+    spot = randomSpot(spot);
+    paint(); place();
+    btn.animate([{ opacity: 0, transform: 'translateY(-40px) scale(.7)', filter: 'brightness(4)' }, { opacity: 1, transform: 'none', filter: 'none' }],
+      { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    await wait(1600);
+    say.textContent = '';
+    busy = false;
   });
 }
