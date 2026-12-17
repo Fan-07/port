@@ -1,5 +1,4 @@
 import { h } from './dom.js';
-import { ARM_SVG, ARM_W, ARM_H } from './arm.js';
 import { sfx } from './sound.js';
 
 // the lower angel, as a pixel map. letters pick colours from the current palette.
@@ -80,8 +79,14 @@ export function mountAngel({ onParry, onSecret } = {}) {
   const btn = h('button', { class: 'angel', type: 'button', 'aria-label': 'a lower angel. click to parry it', 'data-sfx': 'none' });
   mount.append(btn, say);
 
-  const arm = h('div', { class: 'parry-arm', 'aria-hidden': 'true' });
-  arm.innerHTML = ARM_SVG;
+  // the parry arm is V1's real arm, keyed out of a green-screen clip (scripts/key-parry.sh).
+  // the clip starts with the arm already out and holding (the game's hitstop, ~0.37s), then pulls back.
+  const HOLD = 370, CLIP = 720;
+  const canAlphaVideo = !!document.createElement('video').canPlayType('video/webm; codecs="vp9"') && !/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  const arm = canAlphaVideo
+    ? h('video', { class: 'parry-arm', src: '/parry/parry.webm', muted: true, playsinline: true, preload: 'auto', 'aria-hidden': 'true' })
+    : h('img', { class: 'parry-arm', src: '/parry/parry-hold.png', alt: '', 'aria-hidden': 'true' });
+  if (canAlphaVideo) arm.muted = true;
   const flash = h('div', { class: 'parry-flash', 'aria-hidden': 'true' });
   document.body.append(arm, flash);
 
@@ -100,46 +105,31 @@ export function mountAngel({ onParry, onSecret } = {}) {
   btn.addEventListener('click', async () => {
     if (busy) return;
     busy = true; hits++;
-    const r = btn.getBoundingClientRect();
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const ox = innerWidth + 60, oy = innerHeight + 80; // the arm comes from bottom-right, like a first-person punch
-    const ang = Math.atan2(oy - cy, ox - cx);
-    const dist = Math.hypot(ox - cx, oy - cy) + 60;
-    const scale = Math.min(1, Math.max(0.55, innerWidth / 1600));
-    Object.assign(arm.style, { left: `${cx - 10}px`, top: `${cy - ARM_H / 2}px`, display: 'block' });
-    const pose = (d) => `rotate(${ang}rad) scale(${scale}) translateX(${d}px)`;
-
-    // 1. punch in
-    // (timers drive the sequence so a throttled tab can't stall it)
-    if (!reduce) {
-      arm.animate([{ transform: pose(dist) }, { transform: pose(0) }], { duration: 110, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'forwards' });
-      await wait(110);
-    }
-
-    // 2. impact: hitstop. everything freezes, the screen flashes, the background flips
+    // 1. impact: the arm is out, everything freezes, white flash, the background flips
     sfx.parry();
     onParry?.();
+    arm.classList.add('show');
+    if (canAlphaVideo) { arm.currentTime = 0; arm.play().catch(() => {}); }
     document.body.classList.add('hitstop', 'parry-frame');
     window.__hitstop = true;
     btn.classList.add('struck');
-    flash.style.opacity = "0.6";
-    await wait(reduce ? 120 : 260);
+    flash.style.transition = 'none';
+    flash.style.opacity = '0.85';
+    requestAnimationFrame(() => { flash.style.transition = 'opacity .25s ease-out'; flash.style.opacity = '0'; });
+    await wait(reduce ? 150 : HOLD);
 
-    // 3. release: flash fades, the angel gets knocked away along the punch
+    // 2. release: the page moves again, the angel gets knocked away, the arm follows through and pulls back
     window.__hitstop = false;
     document.body.classList.remove('hitstop', 'parry-frame');
-    flash.style.transition = 'opacity .32s ease-out';
-    flash.style.opacity = '0';
-    document.getElementById('app').animate([{ transform: 'translate(6px,-4px)' }, { transform: 'translate(-5px,3px)' }, { transform: 'none' }], { duration: 170 });
-    const kx = -Math.cos(ang) * 900, ky = -Math.sin(ang) * 900;
-    btn.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${kx}px, ${ky}px) rotate(${kx > 0 ? 540 : -540}deg) scale(.6)`, opacity: 0 }],
+    if (!reduce) document.getElementById('app').animate([{ transform: 'translate(6px,-4px)' }, { transform: 'translate(-5px,3px)' }, { transform: 'none' }], { duration: 170 });
+    const away = Math.random() < 0.5 ? -1 : 1;
+    btn.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${away * 700}px, -500px) rotate(${away * 540}deg) scale(.6)`, opacity: 0 }],
       { duration: 650, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' });
+    if (!canAlphaVideo) arm.animate([{ transform: 'none' }, { transform: 'translate(-30%, 60%)' }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
+    setTimeout(() => { arm.classList.remove('show'); arm.getAnimations().forEach((x) => x.cancel()); if (canAlphaVideo) arm.pause(); }, CLIP - HOLD + 40);
     toast.textContent = hits === 3 ? 'parried three times. it seems to like you.' : LINES[(hits - 1) % LINES.length];
     toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3200);
     if (hits === 3) onSecret?.();
-    if (!reduce) arm.animate([{ transform: pose(0) }, { transform: pose(dist) }], { duration: 240, delay: 90, easing: 'ease-in', fill: 'forwards' });
-    setTimeout(() => { arm.style.display = 'none'; arm.getAnimations().forEach((x) => x.cancel()); }, reduce ? 0 : 360);
-    setTimeout(() => { flash.style.transition = ''; }, 400);
 
     // 4. it comes back somewhere else, in new colours
     await wait(1400);
