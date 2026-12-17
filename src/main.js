@@ -39,3 +39,6 @@ ready.then((content) => {
     setTimeout(() => (e.target.textContent = 'copy address'), 2000);
   });
 });
+
+import { mountScene } from './ui/scene.js';
+ready.then(() => mountScene(document.querySelector('.hero')));
