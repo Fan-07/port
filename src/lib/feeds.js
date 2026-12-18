@@ -1,6 +1,6 @@
 export const REPO = 'Fan-07/port';
 // a visitor opens an issue titled "[guestbook] name". it stays hidden until the owner
-// adds the "approved" label from /admin (visitors can't add labels themselves).
+// adds the "approved" label on github (visitors can't add labels themselves).
 export const APPROVED = 'approved';
 const PREFIX = /^\s*\[guestbook\]\s*/i;
 
