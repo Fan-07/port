@@ -1,5 +1,6 @@
 import { h } from './dom.js';
 import { sfx } from './sound.js';
+import { findFreeSpot } from '../lib/placement.js';
 
 // the lower angel, as a pixel map. letters pick colours from the current palette.
 const ART = `
@@ -48,24 +49,35 @@ function angelSvg(p) {
 
 const LINES = ['parried. it landed somewhere else on the page.', 'knocked clean off. go find it.', 'it came back in a different light, somewhere.', 'again? it\'s hiding further down.', 'it keeps coming back.'];
 
-// spots live anywhere on the page: a section, a side (the gutter beside the content), and how far down it.
+// spots live anywhere on the page, but never on top of text, cards or controls.
 const SECTIONS = ['top', 'about', 'weapons', 'projects', 'testaments', 'contact'];
+const BLOCKERS = '.topnav, .hero-name, .hero-tag, .hero-links, .hint, .scroll-hint, .level-head, .panel, .slot, .card, .results, .btn, iframe';
+const size = () => (innerWidth <= 640 ? { w: 90, h: 110 } : { w: 130, h: 150 }); // the angel plus its caption
 
-function randomSpot(prev) {
-  const ids = SECTIONS.filter((id) => document.getElementById(id) && id !== prev?.id);
-  return { id: ids[Math.floor(Math.random() * ids.length)], side: Math.random() < 0.5 ? 'left' : 'right', fy: 0.15 + Math.random() * 0.7 };
+function pageRect(el, app) {
+  const r = el.getBoundingClientRect();
+  return { x: r.left - app.left, y: r.top - app.top, w: r.width, h: r.height };
 }
 
-function spotToPx({ id, side, fy }) {
-  const sec = document.getElementById(id);
-  const app = document.getElementById('app').getBoundingClientRect();
-  const r = sec.getBoundingClientRect();
-  const content = sec.querySelector('.panel, .grid, .slots') || sec;
-  const cr = content.getBoundingClientRect();
-  const gutter = side === 'left' ? cr.left : innerWidth - cr.right;
-  // middle of the gutter if there's room, otherwise hug the edge
-  const x = gutter > 160 ? (side === 'left' ? gutter / 2 : innerWidth - gutter / 2) : side === 'left' ? 64 : innerWidth - 64;
-  return { x, y: r.top - app.top + r.height * fy };
+function pickSpot(prev, mount) {
+  const appEl = document.getElementById('app');
+  const app = appEl.getBoundingClientRect();
+  const obstacles = [...appEl.querySelectorAll(BLOCKERS)]
+    .filter((el) => !mount.contains(el) && el.offsetParent !== null)
+    .map((el) => pageRect(el, app));
+  // other sections first (shuffled); the current one only as a last resort
+  const ids = SECTIONS.filter((id) => document.getElementById(id) && id !== prev?.id).sort(() => Math.random() - 0.5);
+  if (prev?.id && SECTIONS.includes(prev.id)) ids.push(prev.id);
+  const SIZE = size();
+  let fallback = null;
+  for (const id of ids) {
+    const sec = pageRect(document.getElementById(id), app);
+    const bounds = { x: 12, y: Math.max(0, sec.y - 40), w: app.width - 24, h: Math.max(SIZE.h, sec.h) };
+    const spot = findFreeSpot({ obstacles, size: SIZE, bounds, avoid: prev?.pos, minDist: 250 });
+    if (spot.clear) return { id, pos: spot };
+    fallback ??= { id, pos: spot };
+  }
+  return fallback;
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -91,15 +103,29 @@ export function mountAngel({ onParry, onSecret } = {}) {
   const flash = h('div', { class: 'parry-flash', 'aria-hidden': 'true' });
   document.body.append(arm, flash);
 
-  let palette = 0, spot = { id: 'top', side: 'right', fy: 0.7 }, busy = false, hits = 0;
+  let palette = 0, spot = null, busy = false, hits = 0;
   const paint = () => {
     const p = PALETTES[palette];
     btn.innerHTML = angelSvg(p);
     btn.style.setProperty('--glow', p.glow);
   };
-  const place = () => { const { x, y } = spotToPx(spot); mount.style.left = `${x}px`; mount.style.top = `${y}px`; };
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(place, 200); });
-  paint(); place();
+  const place = (first = false) => {
+    // first spawn stays in the top section; later ones go anywhere
+    spot = first ? pickSpotIn('top') : pickSpot(spot, mount);
+    if (!spot) return;
+    mount.style.left = `${spot.pos.x}px`; mount.style.top = `${spot.pos.y}px`;
+  };
+  const pickSpotIn = (id) => {
+    const keep = SECTIONS.slice();
+    SECTIONS.splice(0, SECTIONS.length, id);
+    const r = pickSpot(null, mount);
+    SECTIONS.splice(0, SECTIONS.length, ...keep);
+    return r;
+  };
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (!busy) { const id = spot?.id || 'top'; spot = pickSpotIn(id); if (spot) { mount.style.left = `${spot.pos.x}px`; mount.style.top = `${spot.pos.y}px`; } } }, 250); });
+  paint();
+  // wait for fonts and layout to settle before measuring what to avoid
+  (document.fonts?.ready || Promise.resolve()).then(() => setTimeout(() => place(true), 60));
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -137,9 +163,8 @@ export function mountAngel({ onParry, onSecret } = {}) {
     btn.classList.remove('struck');
     btn.getAnimations().forEach((a) => a.cancel());
     palette = (palette + 1 + Math.floor(Math.random() * (PALETTES.length - 1))) % PALETTES.length;
-    spot = randomSpot(spot);
     paint(); place();
-    btn.animate([{ opacity: 0, transform: 'translateY(-40px) scale(.7)', filter: 'brightness(4)' }, { opacity: 1, transform: 'none', filter: 'none' }],
+    btn.animate([{ opacity: 0, transform: 'scale(.7)', filter: 'brightness(4)' }, { opacity: 1, transform: 'none', filter: 'none' }],
       { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
     await wait(400);
     busy = false;

@@ -199,3 +199,5 @@ body.parry-frame #app { filter: contrast(1.4); }
 .decode-card.show { opacity: 1; transform: none; }
 .decode-card p + p { margin-top: 4px; color: var(--dim); }
 @media (max-width: 720px) { .decode-btn { left: auto; right: 22px; } }
+
+@media (max-width: 640px) { .angel svg { width: 68px; height: 80px; } }
