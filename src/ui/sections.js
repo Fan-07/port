@@ -69,7 +69,7 @@ export function renderSections(root, c) {
         h('div', { class: 'panel' },
           h('div', { id: 'testament-list', class: 'testaments', text: 'loading...' }),
           h('a', { id: 'testament-new', class: 'btn', target: '_blank', rel: 'noopener', text: '+ sign the guestbook' }),
-          h('p', { class: 'small', text: 'entries are github issues, so you need a github account.' }))),
+          h('p', { class: 'small', text: 'entries are github issues, so you need a github account. they show up here once i approve them.' }))),
       level('contact', 'P-1', 'contact', null,
         h('div', { class: 'panel contact' },
           h('p', { text: "wanna build something? say hi." }),

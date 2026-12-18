@@ -7,3 +7,12 @@ body.admin { padding: 40px 20px; }
 .admin-form input:focus, .admin-form textarea:focus { outline: 1px solid var(--red); }
 .proj-row { border: 1px solid var(--edge); padding: 10px; display: grid; gap: 6px; margin-bottom: 8px; }
 .status.ok { color: #3ddc84; } .status.err { color: var(--red); }
+
+.admin-form + .admin-form { margin-top: 60px; }
+.queue { display: grid; gap: 12px; }
+.queue-row { border: 1px solid var(--edge); padding: 12px 14px; display: grid; gap: 10px; background: var(--panel); }
+.queue-row.busy { opacity: .5; pointer-events: none; }
+.queue-row strong { font-weight: 600; margin-right: 10px; }
+.queue-row time, .queue-row a { color: var(--dim); font-size: 11px; margin-right: 10px; }
+.queue-row p { white-space: pre-wrap; color: var(--dim); margin-top: 6px; }
+.queue-actions { display: flex; gap: 8px; }

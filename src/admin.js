@@ -2,7 +2,7 @@ import './styles/theme.css';
 import './styles/admin.css';
 import { h } from './ui/dom.js';
 import { normalizeContent } from './lib/content.js';
-import { saveData } from './lib/github.js';
+import { saveData, listPending, approveEntry, rejectEntry } from './lib/github.js';
 
 const TOKEN_KEY = 'uk-admin-token';
 const root = document.getElementById('admin');
@@ -55,7 +55,7 @@ async function boot() {
 
   const form = h('form', { class: 'admin-form' },
     h('h1', { text: 'admin' }),
-    field('github token', token, 'fine-grained token, only Fan-07/port, contents: read & write. stays in this browser.'),
+    field('github token', token, 'fine-grained token, only Fan-07/port, contents + issues: read & write. stays in this browser.'),
     h('button', { type: 'button', class: 'btn', text: 'forget token', onclick: () => { localStorage.removeItem(TOKEN_KEY); token.value = ''; } }),
     field('about', area('about', c.about.join('\n\n'), 6), 'blank line between paragraphs.'),
     field('skills', area('skills', c.skills.map((s) => `${s.name}: ${s.items.join(', ')}`).join('\n')), 'one per line, "group: a, b, c".'),
@@ -78,6 +78,39 @@ async function boot() {
     status.textContent = r.ok ? 'saved. vercel will redeploy in a minute.' : r.message;
     status.className = `status ${r.ok ? 'ok' : 'err'}`;
   });
-  root.replaceChildren(form);
+  // guestbook queue: nothing shows on the site until it's approved here
+  const queue = h('div', { class: 'queue' });
+  const qStatus = h('p', { class: 'status', 'aria-live': 'polite' });
+  const loadQueue = async () => {
+    localStorage.setItem(TOKEN_KEY, token.value.trim());
+    qStatus.textContent = 'loading...'; qStatus.className = 'status';
+    const r = await listPending(fetch, token.value.trim());
+    if (!r.ok) { qStatus.textContent = r.message; qStatus.className = 'status err'; return; }
+    qStatus.textContent = r.entries.length ? `${r.entries.length} waiting for approval.` : 'nothing waiting. all caught up.';
+    queue.replaceChildren(...r.entries.map((e) => {
+      const row = h('article', { class: 'queue-row' },
+        h('div', {},
+          h('strong', { text: e.name }), h('time', { text: new Date(e.date).toLocaleString() }),
+          h('a', { href: e.url, target: '_blank', rel: 'noopener', text: '#' + e.number }),
+          h('p', { text: e.body })));
+      const act = (fn, done) => async () => {
+        row.classList.add('busy');
+        const res = await fn(fetch, token.value.trim(), e.number);
+        if (res.ok) { row.replaceChildren(h('p', { class: 'status ok', text: `${e.name}: ${done}` })); }
+        else { row.classList.remove('busy'); qStatus.textContent = res.message; qStatus.className = 'status err'; }
+      };
+      row.append(h('div', { class: 'queue-actions' },
+        h('button', { type: 'button', class: 'btn', text: 'approve', onclick: act(approveEntry, 'approved. it shows on the site now.') }),
+        h('button', { type: 'button', class: 'btn', text: 'reject', onclick: act(rejectEntry, 'rejected and closed.') })));
+      return row;
+    }));
+  };
+  const moderation = h('section', { class: 'admin-form' },
+    h('h1', { text: 'guestbook queue' }),
+    h('p', { class: 'small', text: 'new entries stay hidden until you approve them.' }),
+    h('button', { type: 'button', class: 'btn', text: 'load queue', onclick: loadQueue }),
+    qStatus, queue);
+  root.replaceChildren(form, moderation);
+  if (token.value) loadQueue();
 }
 boot();

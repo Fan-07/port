@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { saveData, encodeJson } from '../src/lib/github.js';
+import { saveData, encodeJson, listPending, approveEntry, rejectEntry } from '../src/lib/github.js';
 
 const decode = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
 
@@ -31,3 +31,36 @@ test('bad token → error mentioning token', async () => {
   expect(r.message).toMatch(/token/);
 });
 test('missing token', async () => expect((await saveData(fakeFetch().fn, '', {})).ok).toBe(false));
+
+function recorder(body = []) {
+  const calls = [];
+  return { calls, fn: async (url, opts = {}) => { calls.push({ url, opts }); return { ok: true, status: 200, json: async () => body }; } };
+}
+test('pending = open guestbook issues without approved label', async () => {
+  const { fn, calls } = recorder([
+    { number: 1, title: '[guestbook] a', body: 'x', labels: [], created_at: 't' },
+    { number: 2, title: '[guestbook] b', body: 'y', labels: [{ name: 'approved' }], created_at: 't' },
+    { number: 3, title: 'some bug', body: '', labels: [], created_at: 't' },
+    { number: 4, title: '[guestbook] pr', labels: [], pull_request: {}, created_at: 't' },
+  ]);
+  const r = await listPending(fn, 'tok');
+  expect(r.ok).toBe(true);
+  expect(r.entries.map((e) => e.number)).toEqual([1]);
+  expect(r.entries[0].name).toBe('a');
+  expect(calls[0].opts.headers.Authorization).toBe('Bearer tok');
+});
+test('approve adds the approved label', async () => {
+  const { fn, calls } = recorder();
+  expect(await approveEntry(fn, 'tok', 7)).toEqual({ ok: true });
+  expect(calls[0].url).toBe('https://api.github.com/repos/Fan-07/port/issues/7/labels');
+  expect(calls[0].opts.method).toBe('POST');
+  expect(JSON.parse(calls[0].opts.body)).toEqual({ labels: ['approved'] });
+});
+test('reject closes the issue as not planned with a rejected label', async () => {
+  const { fn, calls } = recorder();
+  expect(await rejectEntry(fn, 'tok', 7)).toEqual({ ok: true });
+  const patch = calls.find((c) => c.opts.method === 'PATCH');
+  expect(patch.url).toBe('https://api.github.com/repos/Fan-07/port/issues/7');
+  expect(JSON.parse(patch.opts.body)).toEqual({ state: 'closed', state_reason: 'not_planned', labels: ['rejected'] });
+});
+test('moderation without token fails cleanly', async () => expect((await approveEntry(recorder().fn, '', 1)).ok).toBe(false));

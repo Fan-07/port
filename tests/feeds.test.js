@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { loadTestaments, newTestamentUrl, loadPresence, loadContributions } from '../src/lib/feeds.js';
+import { loadTestaments, newTestamentUrl, loadPresence, loadContributions, isGuestbookIssue, entryName } from '../src/lib/feeds.js';
 
 const res = (status, body) => async () => ({ ok: status < 400, status, json: async () => body });
 
@@ -11,12 +11,28 @@ test('testaments network error', async () => {
 });
 test('testaments parse issues, skip PRs', async () => {
   const r = await loadTestaments(res(200, [
-    { title: 'sam', body: 'hi', created_at: '2026-12-01T00:00:00Z' },
+    { title: '[guestbook] sam', body: 'hi', created_at: '2026-12-01T00:00:00Z' },
     { title: 'pr', body: '', created_at: '2026-12-01T00:00:00Z', pull_request: {} },
   ]));
   expect(r).toEqual({ ok: true, entries: [{ name: 'sam', body: 'hi', date: '2026-12-01T00:00:00Z' }] });
 });
-test('new testament url', () => expect(newTestamentUrl()).toMatch(/^https:\/\/github\.com\/Fan-07\/port\/issues\/new\?labels=testament&title=/));
+test('new entry url prefills the guestbook title prefix', () => {
+  const u = new URL(newTestamentUrl());
+  expect(u.origin + u.pathname).toBe('https://github.com/Fan-07/port/issues/new');
+  expect(u.searchParams.get('title').startsWith('[guestbook] ')).toBe(true);
+});
+test('only approved entries are requested', async () => {
+  let url = '';
+  await loadTestaments(async (u) => { url = u; return { ok: true, status: 200, json: async () => [] }; });
+  expect(new URL(url).searchParams.get('labels')).toBe('approved');
+});
+test('guestbook issue detection and name', () => {
+  expect(isGuestbookIssue({ title: '[guestbook] sam' })).toBe(true);
+  expect(isGuestbookIssue({ title: '[Guestbook]sam' })).toBe(true);
+  expect(isGuestbookIssue({ title: 'bug report' })).toBe(false);
+  expect(entryName('[guestbook] sam')).toBe('sam');
+  expect(entryName('[guestbook]   ')).toBe('anonymous');
+});
 test('presence not in lanyard', async () =>
   expect(await loadPresence(res(404, { success: false }), '1')).toEqual({ online: false, status: 'offline // no signal', activity: null }));
 test('presence dnd with activity', async () => {
