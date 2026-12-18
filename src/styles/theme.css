@@ -133,7 +133,10 @@ main > .level { max-width: 1040px; margin: 0 auto; padding: 110px 24px 40px; }
 @keyframes hover { 50% { transform: translateY(-10px); } }
 
 /* parry */
-.parry-arm { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; object-position: left bottom; z-index: 66; pointer-events: none; opacity: 0; }
+.parry-arm { position: fixed; left: 0; bottom: 0; width: 100vw; height: auto; aspect-ratio: 16 / 9; object-fit: contain; object-position: left bottom;
+  z-index: 66; pointer-events: none; opacity: 0; }
+/* tall screens (phones): scale up so the arm still reads big, keeping the fist on screen */
+@media (max-aspect-ratio: 1/1) { .parry-arm { width: 135vw; } }
 .parry-arm.show { opacity: 1; animation: arm-in .18s ease-out; }
 @keyframes arm-in { from { opacity: 0; transform: translate(-6%, 8%); } }
 .parry-flash { position: fixed; inset: 0; z-index: 67; background: #fff; opacity: 0; pointer-events: none; }
